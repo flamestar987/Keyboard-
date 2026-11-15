@@ -67,7 +67,8 @@ modes.numbers.tasks.push(
  {title:"Function key run",desc:"Press F2, F4, F6, F8, F10, F12.",sequence:["f2","f4","f6","f8","f10","f12"]}
 );
 let mode="move",index=0,score=0,done=0,streak=0,best=0,player={x:50,y:55},seen=new Set(),seq=0,held=new Set(),wrong=0,total=0,reaction=0,started=performance.now(),holdStart=0,drag=null,lastTrack=null,track=0,complete=false;
-let difficultyMultiplier=1, difficultyName="STANDARD";
+let difficultyMultiplier=1, difficultyName="NORMAL", difficultyMode="normal";
+const securityEvents=[];let securityBlocked=0;
 const KEYQUEST_ADVANCED_SYSTEM=true;
 const savedProfile=(()=>{try{return JSON.parse(localStorage.getItem("keyquest-profile")||"{}");}catch(_){return {};}})();
 score=Number(savedProfile.xp)||0;best=Number(savedProfile.best)||0;done=Number(savedProfile.completed)||0;
@@ -83,12 +84,25 @@ function updateAdvancedHud(){
 function addAdvancedHud(){
  if(document.getElementById("advancedHud"))return;
  const hud=document.createElement("div");hud.id="advancedHud";hud.className="advanced-hud";
- hud.innerHTML='<div class="advanced-top"><div><span class="task-label">PLAYER RANK</span><strong id="rankValue">ROOKIE</strong></div><div><span class="task-label">XP PROGRESS</span><strong id="xpValue">0 XP</strong></div><div><span class="task-label">ACHIEVEMENT</span><strong id="badgeValue">— Keep training</strong></div><label class="difficulty-control">DIFFICULTY <select id="difficultySelect" aria-label="Training difficulty"><option value="1">STANDARD · 1× XP</option><option value="1.5">PRO · 1.5× XP</option><option value="2">ELITE · 2× XP</option></select></label></div><div class="xp-track"><span id="xpProgress"></span></div><p class="advanced-note">Your progress saves on this device. Higher difficulty earns more XP.</p>';
+ hud.innerHTML='<div class="advanced-top"><div><span class="task-label">PLAYER RANK</span><strong id="rankValue">ROOKIE</strong></div><div><span class="task-label">XP PROGRESS</span><strong id="xpValue">0 XP</strong></div><div><span class="task-label">ACHIEVEMENT</span><strong id="badgeValue">— Keep training</strong></div><label class="difficulty-control">DIFFICULTY <select id="difficultySelect" aria-label="Training difficulty"><option value="1">EASY · 1× XP</option><option value="1.5" selected>NORMAL · 1.5× XP</option><option value="2">HARD · 2× XP</option></select></label></div><div class="xp-track"><span id="xpProgress"></span></div><div class="security-crew"><div class="security-title"><b>✦ AI-INSPIRED SECURITY CREW</b><span id="securityStatus">LOCAL CHECKS ACTIVE</span></div><div class="security-agents"><div><strong>GUARD</strong><small>Input rate monitor</small></div><div><strong>WATCH</strong><small>Session activity</small></div><div><strong>SCOUT</strong><small>UI integrity check</small></div></div><p class="advanced-note">Browser-side demo checks only — not a replacement for server security or a web firewall.</p></div><p class="advanced-note">Your progress saves on this device. Harder drills earn more XP.</p>';
  const panel=document.getElementById("gamePanel"),arena=panel&&panel.querySelector(".arena-wrap");if(arena)panel.insertBefore(hud,arena);
- const select=hud.querySelector("#difficultySelect");select.addEventListener("change",()=>{difficultyMultiplier=Number(select.value)||1;difficultyName=select.options[select.selectedIndex].text.split(" ·")[0];say(difficultyName+" difficulty selected.");});
+ const select=hud.querySelector("#difficultySelect");select.addEventListener("change",()=>{difficultyMultiplier=Number(select.value)||1;difficultyName=select.options[select.selectedIndex].text.split(" ·")[0];difficultyMode=difficultyName.toLowerCase();index=0;render();say(difficultyName+" difficulty selected — new tasks loaded.");});
  updateAdvancedHud();
 }
-const task=()=>modes[mode].tasks[index];
+const task=()=>{
+ const base=modes[mode].tasks[index];if(!base)return base;
+ const t={...base,keys:base.keys?[...base.keys]:undefined,sequence:base.sequence?[...base.sequence]:undefined,quiz:base.quiz?[...base.quiz]:undefined};
+ if(difficultyMode==="normal"){
+  if(t.sequence&&t.sequence.length>1)t.sequence.push(t.sequence[0],t.sequence[t.sequence.length-1]);
+  else if(t.keys&&t.keys.length<=5){const pool=["shift"," ","e","q","r","f","c","1","2","3"];for(const k of pool){if(!t.keys.includes(k)){t.keys.push(k);if(t.keys.length>=base.keys.length+2)break;}}}
+ }else if(difficultyMode==="hard"){
+  if(t.sequence&&t.sequence.length>1)t.sequence=t.sequence.concat([...t.sequence].reverse(),t.sequence.slice(0,3));
+  else if(t.keys&&t.keys.length<=8){const pool=["shift"," ","e","q","r","f","c","1","2","3","4","5"];for(const k of pool){if(!t.keys.includes(k)){t.keys.push(k);if(t.keys.length>=base.keys.length+4)break;}}}
+  if(t.hold)t.duration=Math.max(t.duration||500,1200);
+ }
+ if(difficultyMode!=="easy"&&(t.sequence||t.keys))t.desc+=" · "+difficultyName+" difficulty";
+ return t;
+};
 function stats(){$("scoreStat").textContent=score;$("doneStat").textContent=done;$("streakStat").textContent=best;$("accuracyStat").textContent=(total?Math.round((total-wrong)/total*100):100)+"%";$("reactionStat").textContent=reaction?Math.round(reaction)+"ms":"—";$("levelPill").textContent="LEVEL "+(index+1);if(typeof updateAdvancedHud==="function")updateAdvancedHud();}
 function say(s,good=false){$("feedbackText").textContent=s;$("feedback").classList.toggle("good",good);}
 function log(s){const el=$("keyLog"),a=(el.dataset.items||"").split("|").filter(Boolean);a.push(s);while(a.length>10)a.shift();el.dataset.items=a.join("|");el.textContent=a.join(" · ");}
@@ -109,8 +123,13 @@ if(t.quiz){if(!t.quiz.includes(k)){wrong++;say("Choose one of the keys shown.");
 if(t.hold){if(k===t.hold){holdStart=performance.now();say("Keep holding "+pretty(k)+"…",true);}return;}
 if(t.sequence){if(k===t.sequence[seq]){seq++;say("Good! "+seq+"/"+t.sequence.length,true);if(seq===t.sequence.length)finish("Combo complete!");}else{wrong++;streak=0;seq=0;say("Sequence reset — start with "+pretty(t.sequence[0])+".");}stats();return;}
 if(t.keys){if(t.keys.includes(k)){seen.add(k);say("Correct key · "+seen.size+"/"+t.keys.length,true);if(seen.size===t.keys.length)finish("Keyboard drill complete!");}else{wrong++;say("Try one of the highlighted keys.");}}stats();}
+function securityCheck(){
+ const now=Date.now();while(securityEvents.length&&now-securityEvents[0]>1000)securityEvents.shift();
+ if(securityEvents.length>=55){securityBlocked++;const status=$("securityStatus");if(status)status.textContent="INPUT BURST LIMITED · "+securityBlocked;return false;}
+ securityEvents.push(now);const status=$("securityStatus");if(status)status.textContent="LOCAL CHECKS ACTIVE · "+securityEvents.length+"/55 INPUTS";return true;
+}
 function keyName(e){const c=e.code||"",special={PrintScreen:"printscreen",ScrollLock:"scrolllock",Pause:"pause",ContextMenu:"contextmenu"};if(special[c])return special[c];if(c.startsWith("Numpad")){const n=c.slice(6),map={Decimal:"numpaddecimal",Add:"numpadadd",Subtract:"numpadsubtract",Multiply:"numpadmultiply",Divide:"numpaddivide",Enter:"numpadenter",NumLock:"numlock"};return map[n]||(n.length===1&&n>="0"&&n<="9"?"numpad"+n:e.key.toLowerCase());}if(e.key===" ")return " ";if(e.key==="Meta")return "meta";return e.key.toLowerCase();}
-window.addEventListener("keydown",e=>{const k=keyName(e);if([" ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Tab"].includes(e.key))e.preventDefault();if(held.has(k))return;held.add(k);log(pretty(k));if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k))move(k);if(k===" ")$("player").animate([{transform:"translate(-50%,-50%) translateY(0)"},{transform:"translate(-50%,-50%) translateY(-48px)"},{transform:"translate(-50%,-50%) translateY(0)"}],{duration:380});const symbols="!@#$%^&*()_+{}:"+String.fromCharCode(34)+"<>?~";if(k==="shift"&&task().keys&&task().keys.some(x=>symbols.includes(x)))return;mark(mode==="move"?({arrowup:"w",arrowdown:"s",arrowleft:"a",arrowright:"d"}[k]||k):k);});
+window.addEventListener("keydown",e=>{if(!securityCheck())return;const k=keyName(e);if([" ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Tab"].includes(e.key))e.preventDefault();if(held.has(k))return;held.add(k);log(pretty(k));if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k))move(k);if(k===" ")$("player").animate([{transform:"translate(-50%,-50%) translateY(0)"},{transform:"translate(-50%,-50%) translateY(-48px)"},{transform:"translate(-50%,-50%) translateY(0)"}],{duration:380});const symbols="!@#$%^&*()_+{}:"+String.fromCharCode(34)+"<>?~";if(k==="shift"&&task().keys&&task().keys.some(x=>symbols.includes(x)))return;mark(mode==="move"?({arrowup:"w",arrowdown:"s",arrowleft:"a",arrowright:"d"}[k]||k):k);});
 
 // Visible character reactions for game-style action binds.
 window.addEventListener("keydown",e=>{
