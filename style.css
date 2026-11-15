@@ -207,3 +207,16 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 .small-btn{box-shadow:0 0 9px #43baff22}
 .small-btn:hover{border-color:#49dfff;box-shadow:0 0 13px #43baff77}
 @media(prefers-reduced-motion:reduce){body:before,.live-dot,.gradient{animation:none!important}.mode-card,.cheat-grid>div{transition:none!important}}
+
+
+/* Difficulty selector and security crew console */
+.security-crew{margin-top:13px;padding:12px;border:1px solid #345778;border-radius:10px;background:linear-gradient(120deg,#10283a,#151d38);box-shadow:inset 0 0 18px #36d9e90d,0 0 16px #398cff18}
+.security-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.security-title b{font-size:10px;letter-spacing:1.3px;color:#62e9dc;text-shadow:0 0 10px #35e5d788}
+.security-title span{font-size:8px;letter-spacing:.8px;color:#83e9b8;text-align:right}
+.security-agents{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.security-agents>div{display:flex;flex-direction:column;gap:4px;padding:9px;border:1px solid #2f5874;border-radius:8px;background:#0b1b2c;box-shadow:inset 0 0 12px #42cfff0b}
+.security-agents strong{font-size:10px;color:#8bdfff;letter-spacing:1px}
+.security-agents small{font-size:9px;color:#9bacc2}
+.advanced-hud .difficulty-control select{border-color:#49b8d5;box-shadow:0 0 10px #38dfff22}
+@media(max-width:520px){.security-title{align-items:flex-start;flex-direction:column}.security-title span{text-align:left}.security-agents{grid-template-columns:1fr}}
