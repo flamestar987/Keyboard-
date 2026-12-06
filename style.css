@@ -220,3 +220,47 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 .security-agents small{font-size:9px;color:#9bacc2}
 .advanced-hud .difficulty-control select{border-color:#49b8d5;box-shadow:0 0 10px #38dfff22}
 @media(max-width:520px){.security-title{align-items:flex-start;flex-direction:column}.security-title span{text-align:left}.security-agents{grid-template-columns:1fr}}
+
+
+/* Readability + crisp training arena polish */
+:root{--text:#f4f7ff;--muted:#a9bad0}
+body{background-color:#080f1d}
+body:before{opacity:.12;z-index:0}
+.shell{position:relative;z-index:1}
+.accent,.eyebrow,.security-title b{ text-shadow:none!important }
+.gradient{filter:none!important;text-shadow:none!important;-webkit-text-fill-color:transparent}
+h1,h2,h3,p,b,strong,small,.task-label,.stat-label,.muted,.guide-label,.mouse-note{ text-shadow:none!important }
+.mode-card:before{opacity:0!important;filter:none!important}
+.mode-card:hover:before,.mode-card.active:before{opacity:.22!important}
+.mode-card,.task-box,.feedback,.key-log,.advanced-hud,.security-crew{backdrop-filter:none}
+.task-box,.feedback,.key-log{background:#14243a;border-color:#3b5574;box-shadow:inset 0 1px #ffffff0b,0 5px 14px #0003}
+.task-label{color:#a9c1dc}
+.task-box h3{color:#f4f7ff;line-height:1.25}
+.task-box p,#keyLog,.feedback{color:#c0cee0}
+.advanced-hud{background:linear-gradient(120deg,#142840,#121d32);border-color:#365776}
+.security-crew{background:#10243a;border-color:#355b79}
+.security-title b{color:#75e8dc}
+.security-title span{color:#a1f0c8}
+.keycap{color:#f4f8ff;text-shadow:none!important;background:linear-gradient(150deg,#2c4665 0%,#1a2d47 58%,#142238 100%);border-color:#6688ad;border-bottom-color:#3b587a;box-shadow:inset 0 1px 0 #ffffff24,0 4px 0 #0a1423,0 7px 14px #0005}
+.needed-keys .keycap.done{background:linear-gradient(145deg,#176b5b,#12483f);border-color:#5ce9c1;color:#effffb}
+.game-panel{background:linear-gradient(145deg,#101f34,#0c1729);border-color:#365b7c;box-shadow:0 12px 32px #0005,inset 0 1px #ffffff0c}
+.arena{isolation:isolate;min-height:360px;border:1px solid #4b7598;background:radial-gradient(ellipse at 50% 34%,#204d70 0%,#142f4c 42%,#0b1b30 100%);box-shadow:inset 0 0 55px #45baff12,0 8px 22px #0005}
+.arena:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,transparent 25%,#06101d99 100%),linear-gradient(180deg,#5acbff0a,transparent 55%)}
+.arena-grid{z-index:0;opacity:.52;background-image:linear-gradient(#68cfff26 1px,transparent 1px),linear-gradient(90deg,#68cfff26 1px,transparent 1px);background-size:38px 38px}
+.arena-label,.arena-hint,.player,.obstacle,.target,.mouse-target,.click-ripple{z-index:2}
+.arena-label{color:#b4d3eb;font-weight:800;text-shadow:none}
+.arena-hint{color:#d3e7f8;background:#071526e8;border:1px solid #31516e;box-shadow:0 3px 12px #0006;font-weight:800}
+.player{filter:drop-shadow(0 6px 7px #0008)}
+.player-head{background:linear-gradient(145deg,#ffe0b2,#d69d70);border:2px solid #fff0d8;box-shadow:0 0 0 3px #398dc0,0 0 14px #51caff66}
+.player-body{background:linear-gradient(90deg,#1678c5,#43d0f5 55%,#197dbb);border:1px solid #8ee8ff;box-shadow:0 0 13px #3bbcff77}
+.player-shadow{background:#020914aa;filter:blur(2px)}
+.obstacle{background:linear-gradient(145deg,#e8a65f,#a65d36);border:2px solid #ffd19a;box-shadow:inset 0 2px 4px #fff5,0 5px 0 #633b2c,0 9px 16px #0006}
+.target{background:#0b2738;border-width:2px;box-shadow:0 0 0 5px #4bffe21c,0 0 18px #42ffe1aa,inset 0 0 12px #42ffe133}
+.mouse-target{filter:drop-shadow(0 0 5px #7ffff0)}
+.controls-row{gap:14px}
+.next-btn{color:#fff;font-weight:900}
+.next-btn:disabled{opacity:.48;filter:saturate(.5);box-shadow:none}
+#keyLog{line-height:1.65;min-height:22px}
+@media(min-width:900px){.arena{min-height:390px}.arena-wrap{grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr)}.side-panel{min-width:0}.game-panel{padding:24px}}
+@media(max-width:760px){.arena{min-height:300px}.arena-wrap{grid-template-columns:1fr}.side-panel{display:grid;grid-template-columns:1fr}.controls-row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.arena *{animation:none!important;transition:none!important}}
