@@ -264,3 +264,48 @@ h1,h2,h3,p,b,strong,small,.task-label,.stat-label,.muted,.guide-label,.mouse-not
 @media(min-width:900px){.arena{min-height:390px}.arena-wrap{grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr)}.side-panel{min-width:0}.game-panel{padding:24px}}
 @media(max-width:760px){.arena{min-height:300px}.arena-wrap{grid-template-columns:1fr}.side-panel{display:grid;grid-template-columns:1fr}.controls-row{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.arena *{animation:none!important;transition:none!important}}
+
+
+/* KEYQUEST ARENA REBUILD — cleaner esports training-room visuals */
+.arena{
+  min-height:410px!important;
+  border:1px solid #4e86a9!important;
+  border-radius:15px!important;
+  background:
+    radial-gradient(ellipse at 50% 48%,#245879 0%,#153954 38%,#0b2034 78%,#081522 100%)!important;
+  box-shadow:inset 0 0 0 6px #b9edff08,inset 0 -55px 85px #020b17aa,0 10px 0 #071321,0 18px 34px #0009!important;
+}
+.arena:before{
+  z-index:0!important;opacity:1!important;
+  background:
+    linear-gradient(90deg,transparent 49.7%,#8de5ff19 50%,transparent 50.3%),
+    linear-gradient(0deg,transparent 49.7%,#8de5ff14 50%,transparent 50.3%),
+    repeating-linear-gradient(0deg,transparent 0 47px,#83dfff13 48px 49px),
+    repeating-linear-gradient(90deg,transparent 0 47px,#83dfff13 48px 49px),
+    radial-gradient(ellipse at center,transparent 22%,#061321a8 100%)!important;
+  transform:none!important;
+}
+.arena-grid{z-index:1!important;opacity:.42!important;background-size:42px 42px!important;transform:perspective(360px) rotateX(57deg) scale(1.8)!important}
+.arena:after{z-index:1!important;content:"";position:absolute;inset:12% 7%;border:1px solid #70d9ff20;border-radius:12px;box-shadow:inset 0 0 45px #48baff0b,0 0 28px #48baff0b;pointer-events:none}
+.arena-label{z-index:5!important;letter-spacing:2.4px!important;color:#b5d9ed!important}
+.arena-hint{z-index:6!important;padding:9px 15px!important;border-radius:7px!important;letter-spacing:1.6px!important;background:#061525eF!important;border:1px solid #5dbbe366!important;color:#e4f7ff!important}
+.player{z-index:4!important;width:38px!important;height:61px!important;filter:drop-shadow(0 9px 7px #000b)!important}
+.player-head{position:relative;width:23px!important;height:23px!important;border-radius:8px 8px 10px 10px!important;background:linear-gradient(145deg,#ffe2bd,#c88961)!important;border:2px solid #ffe7cb!important;box-shadow:0 0 0 3px #297da9,0 0 15px #42caff88!important}
+.player-head:after{content:"";position:absolute;left:3px;right:3px;top:7px;height:5px;border-radius:2px;background:linear-gradient(90deg,#d7f8ff,#57d9ff);box-shadow:0 0 8px #65e5ff}
+.player-body{position:relative;width:32px!important;height:28px!important;margin:5px auto 0!important;border-radius:8px 8px 5px 5px!important;background:linear-gradient(90deg,#07518e,#23b6e8 48%,#12699e)!important;border:1px solid #a2eeff!important;box-shadow:inset 0 3px 5px #ffffff38,0 0 17px #35baff77!important}
+.player-body:after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:3px;transform:translateX(-50%);background:#d4faffaa;border-radius:4px}
+.player:before,.player:after{content:"";position:absolute;top:29px;width:9px;height:23px;border-radius:5px;background:linear-gradient(180deg,#39c9ed,#14527c);border:1px solid #7cddf2;box-shadow:0 4px 0 #0a2942}
+.player:before{left:0;transform:rotate(9deg)}
+.player:after{right:0;transform:rotate(-9deg)}
+.player-shadow{width:48px!important;height:11px!important;left:-5px!important;bottom:-5px!important;background:#020914cc!important;filter:blur(3px)}
+.target{z-index:3!important;width:46px!important;height:46px!important;border:2px solid #83ffe9!important;background:radial-gradient(circle,#2dffe033 0 25%,#082c38 68%)!important;box-shadow:0 0 0 7px #4effdf12,0 0 25px #4effdfaa,inset 0 0 16px #4effdf44!important}
+.target span{font-size:21px;text-shadow:0 0 12px #8ffff0}
+.obstacle{z-index:3!important;border-radius:7px!important;background:linear-gradient(145deg,#ffca83,#c46e3c 55%,#854324)!important;border:2px solid #ffe0b2!important;box-shadow:inset 0 3px 5px #fff7,0 6px 0 #61351f,0 12px 16px #0008!important}
+.obstacle-a{width:38px!important;height:38px!important}
+.obstacle-b{width:55px!important;height:27px!important}
+.task-box,.feedback,.key-log{border-radius:12px!important}
+.task-box{border-left:3px solid #47cfff!important}
+.feedback{min-height:54px}
+.advanced-hud,.security-crew{border-radius:12px!important}
+@media(max-width:760px){.arena{min-height:310px!important}}
+@media(prefers-reduced-motion:reduce){.target{animation:none!important}}
